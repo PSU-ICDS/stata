@@ -1,0 +1,9 @@
+---
+name: Stata
+category: Interactive Apps
+subcategory: Desktop Applications
+role: batch_connect
+description: |
+  Launch a [Stata] GUI through a VNC session.
+
+  [Stata]: https://www.stata.com/

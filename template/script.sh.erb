@@ -1,0 +1,47 @@
+#!/usr/bin/env bash
+
+#
+# Launch Xfce Window Manager and Panel
+#
+
+(
+  export SEND_256_COLORS_TO_REMOTE=1
+  export XDG_CONFIG_HOME="<%= session.staged_root.join("config") %>"
+  export XDG_DATA_HOME="<%= session.staged_root.join("share") %>"
+  export XDG_CACHE_HOME="$(mktemp -d)"
+  module restore
+  set -x
+  xfwm4 --compositor=off --sm-client-disable
+  xsetroot -solid "#D3D3D3"
+  xfsettingsd --sm-client-disable
+  xfce4-panel --sm-client-disable
+) &
+
+#
+# Start STATA
+#
+
+# Load the required environment
+module load <%= context.auto_modules_stata %>
+
+# Launch STATA
+# Note: that xstata-mp doesn't block so we have to watch it
+xstata-mp  \
+  |& tee "<%= session.staged_root.join("run.log") %>"
+APP_EXIT_CODE=${PIPESTATUS[0]}
+{ set +x; } 2>/dev/null
+
+if [[ ${APP_EXIT_CODE} -ne 0 ]]; then
+cat | xmessage -file - -center <<- EOL
+Exited with non-zero status (${APP_EXIT_CODE}):
+
+$(cat "<%= session.staged_root.join("run.log") %>")
+EOL
+fi
+
+# Get the PID of the last xstata-mp process started that I own
+stata_pid=$( pgrep -u "$USER" 'xstata-mp' | tail )
+# As long as the PID directory exists we wait
+while [[ -d "/proc/$stata_pid" ]]; do
+  sleep 1
+done

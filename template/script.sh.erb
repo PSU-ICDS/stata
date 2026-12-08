@@ -32,16 +32,13 @@ APP_EXIT_CODE=${PIPESTATUS[0]}
 { set +x; } 2>/dev/null
 
 if [[ ${APP_EXIT_CODE} -ne 0 ]]; then
-cat | xmessage -file - -center <<- EOL
-Exited with non-zero status (${APP_EXIT_CODE}):
-
-$(cat "<%= session.staged_root.join("run.log") %>")
-EOL
+  echo "Application exited with status ${APP_EXIT_CODE}"
+  cat "<%= session.staged_root.join("run.log") %>"
 fi
 
-# Get the PID of the last xstata-mp process started that I own
+# Get the PID of the last user owned xstata-mp process
 stata_pid=$( pgrep -u "$USER" 'xstata-mp' | tail )
-# As long as the PID directory exists we wait
+# Wait as long as PID directory exists
 while [[ -d "/proc/$stata_pid" ]]; do
   sleep 1
 done
